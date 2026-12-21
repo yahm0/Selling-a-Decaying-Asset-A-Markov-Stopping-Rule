@@ -1,3 +1,7 @@
 .ipynb_checkpoints/
 *.mp4
 .DS_Store
+paper/*
+!paper/*.tex
+!paper/*.bib
+!paper/*.pdf

@@ -1,65 +1,44 @@
 # Selling a Decaying Asset: A Markov Stopping Rule
 
-Finite-horizon Markov-modulated optimal stopping in Julia.
+[![CI](https://github.com/yahm0/Selling-a-Decaying-Asset-A-Markov-Stopping-Rule/actions/workflows/ci.yml/badge.svg)](https://github.com/yahm0/Selling-a-Decaying-Asset-A-Markov-Stopping-Rule/actions/workflows/ci.yml)
 
-## Result
+**[Read the paper (PDF)](paper/markov-stopping.pdf)**
 
-Monotone SELL/HOLD threshold. From a random start it earns 71.1 vs 60.0 for immediate sale,
-an 18% gain. The chain forgets its start at rate |lambda_2| = 0.680.
+An asset's quality changes at random from one period to the next. The owner can sell now, for a price that depends on quality, or pay a holding cost and wait. The sale is forced at a deadline. When should they sell?
 
-![policy](figures/policy_heatmap.png)
-![convergence](figures/convergence.png)
+## Results
+
+- **The best rule is a threshold.** Sell when quality is at or above a cutoff. The cutoff never rises as the deadline gets closer. The paper gives two conditions, easy to check, under which this is proved.
+- **In the example, it is worth 71.06** (thousand dollars, averaged over starting states). Selling at once earns 60.00. A simpler rule that looks one period ahead earns 69.20, so the optimal rule is 18.4% better than the first and 2.7% better than the second.
+- **Estimation error matters.** If the transition probabilities come from only 10 observations per state, the "optimal" rule averages 69.04, slightly worse than the simple rule applied with the true probabilities.
+
+![Optimal policy by time and quality](figures/policy_heatmap.png)
+
+The example's parameters are illustrative. They are not fitted to market data.
 
 ## Run it
 
-First instantiate the pinned environment:
+Needs [Julia](https://julialang.org/downloads/) 1.10 or later. Package versions are pinned for 1.12.
 
-```
-julia --project=.
-julia> import Pkg; Pkg.instantiate()
-```
-
-Then run either notebook (both produce the same results and figures):
-
-- **IJulia / Jupyter:** open `notebooks/markov_asset.ipynb` and select the `Julia (repo) 1.12`
-  kernel (registered via IJulia's `installkernel("Julia (repo)", "--project=@.")`, so it binds to
-  this repo's environment). Run all cells.
-- **Pluto:** `import Pkg; Pkg.add("Pluto"); using Pluto; Pluto.run()`, then open
-  `notebooks/markov_asset_pluto.jl`. Its first cell activates the repo environment, so Pluto shares
-  the same package versions instead of managing its own.
-
-## Tests
-
-```
-julia --project=. test/runtests.jl
+```bash
+julia --project=. -e 'using Pkg; Pkg.instantiate()'
+julia --project=. test/runtests.jl        # checks every number in the paper
+julia --project=. scripts/results.jl      # prints them
+julia --project=. scripts/make_figures.jl # rebuilds the figures
 ```
 
-`test/runtests.jl` checks the Markov environment (stationarity, `|lambda_2|`, the stationary
-distribution) and the stopping engine (terminal condition, monotone threshold policy, and the
-reference value function).
+To rebuild the paper, run `latexmk -pdf markov-stopping.tex` in `paper/`.
 
-### Linting
+## What's here
 
-Install the dev tools once into your default Julia environment (kept out of the pinned project):
+| Path | Contents |
+|---|---|
+| `paper/` | The paper: LaTeX source, bibliography, PDF |
+| `src/MarkovStopping.jl` | The model: backward induction, baselines, simulation |
+| `notebooks/` | A Jupyter notebook and an interactive Pluto notebook, both using the module |
+| `test/runtests.jl` | Tests |
+| `scripts/` | Results, figures and an optional lint check |
 
-```
-julia -e 'using Pkg; Pkg.add(["JET", "JuliaFormatter"])'
-```
+## License
 
-Then run the format check and static analysis in one command:
-
-```
-julia --project=. scripts/lint.jl
-```
-
-This reports formatting suggestions (without modifying files) and runs JET on `test/runtests.jl`.
-
-## Deliverables
-
-- Slides: `docs/slides.pdf`
-- One-pager: `docs/one_pager.pdf`
-- Video walkthrough: <link>
-
-## Author
-
-Adam Nuccio
+[MIT](LICENSE) © Adam Nuccio
