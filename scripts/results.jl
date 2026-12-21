@@ -32,12 +32,13 @@ for c in (0, 1, 2, 4, 6, 8, 10, 12)
     @printf("%4d %7.2f %6.1f %6.1f  %s\n", c, o, 100 * (o / naive - 1), 100 * (o / m - 1), cutoffs(p))
 end
 
-println("\nestimated chain: n per state, mean value, 5th percentile, share of optimal timing gain")
+println("\nestimated chain: n per state, mean value, 5th percentile, share of optimal timing gain, one-period rule from the same estimate")
 for n in (10, 25, 50, 100, 500)
     rng = MersenneTwister(n)
-    vals = map(1:4000) do _
-        _, p = solve(DynamicStoppingSolver(estimate_chain(rng, s.asset, n), s.R, s.c, s.T))
-        mean(policy_value(s, p))
+    pairs = map(1:4000) do _
+        q = DynamicStoppingSolver(estimate_chain(rng, s.asset, n), s.R, s.c, s.T)
+        mean(policy_value(s, solve(q)[2])), mean(policy_value(s, myopic_policy(q)))
     end
-    @printf("%4d %7.2f %7.2f %6.1f%%\n", n, mean(vals), quantile(vals, 0.05), 100 * (mean(vals) - naive) / (opt - naive))
+    vals, simple = first.(pairs), last.(pairs)
+    @printf("%4d %7.2f %7.2f %6.1f%% %7.2f\n", n, mean(vals), quantile(vals, 0.05), 100 * (mean(vals) - naive) / (opt - naive), mean(simple))
 end

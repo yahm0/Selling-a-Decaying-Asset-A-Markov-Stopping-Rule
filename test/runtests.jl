@@ -60,9 +60,13 @@ end
     x = simulate(MersenneTwister(1), s, policy, 1_000_000)
     @test mean(x) ≈ 71.09 atol = 5e-3
     @test abs(mean(x) - optimal) < 1.96 * std(x) / sqrt(length(x))
+    @test 1.96 * std(x) / sqrt(length(x)) ≈ 0.05 atol = 5e-3
 end
 
 @testset "Holding cost" begin
+    myopic_loss(c) = (q = example_solver(; c); mean(solve(q)[1][1, :]) - mean(policy_value(q, myopic_policy(q))))
+    @test myopic_loss(3.999) ≈ 0 atol = 1e-9             # the loss jumps at c = 4
+    @test myopic_loss(4) ≈ 2.74 atol = 5e-3
     table = [
         (0, 79.31, 32.2, 9.5, 4), (1, 75.08, 25.1, 6.0, 3), (2, 71.06, 18.4, 2.7, 3),
         (4, 65.94, 9.9, 4.3, 2), (6, 62.71, 4.5, 0.5, 2), (8, 61.60, 2.7, 0.0, 1),
@@ -80,13 +84,16 @@ end
 end
 
 @testset "Estimated chain" begin
-    table = [(10, 69.04, 63.11), (25, 70.20, 69.02), (50, 70.58, 69.17), (100, 70.78, 69.20), (500, 71.02, 70.91)]
-    for (n, average, low) in table
+    table = [(10, 69.04, 63.11, 66.77), (25, 70.20, 69.02, 67.94), (50, 70.58, 69.17, 68.22),
+        (100, 70.78, 69.20, 68.62), (500, 71.02, 70.91, 69.17)]
+    for (n, average, low, one_period) in table
         rng = MersenneTwister(n)
-        vals = map(1:4000) do _
+        pairs = map(1:4000) do _
             q = DynamicStoppingSolver(estimate_chain(rng, s.asset, n), s.R, s.c, s.T)
-            mean(policy_value(s, solve(q)[2]))
+            mean(policy_value(s, solve(q)[2])), mean(policy_value(s, myopic_policy(q)))
         end
+        vals, simple = first.(pairs), last.(pairs)
+        @test mean(simple) ≈ one_period atol = 5.1e-3    # one-period rule from the same estimates
         @test mean(vals) ≈ average atol = 5.1e-3
         @test quantile(vals, 0.05) ≈ low atol = 5.1e-3
         @test maximum(vals) <= optimal + 1e-9            # no rule beats the optimal one
