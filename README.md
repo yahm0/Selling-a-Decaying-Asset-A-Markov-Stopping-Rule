@@ -38,6 +38,7 @@ To rebuild the paper, run `latexmk -pdf markov-stopping.tex` in `paper/`.
 | `notebooks/` | A Jupyter notebook and an interactive Pluto notebook, both using the module |
 | `test/runtests.jl` | Tests |
 | `scripts/` | Results, figures and an optional lint check |
+| `matlab/check_paper.m` | Independent MATLAB check: solves the example as a linear program (Optimization Toolbox) |
 
 ## License
 
