@@ -1,0 +1,239 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[margin=1.2in]{geometry}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../figures/}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\E}{\mathbb{E}}
+\newcommand{\States}{\mathcal{S}}
+
+\title[Selling a decaying asset]{Selling a Decaying Asset:\\ A Markov Stopping Rule}
+\author{Adam M. Nuccio}
+\address{Tampa, Florida}
+\email{adam@adamnuccio.com}
+\subjclass[2020]{Primary 60G40; Secondary 60J10, 90C40}
+\keywords{optimal stopping, Markov chain, threshold policy, stochastic monotonicity, dynamic programming}
+
+\begin{document}
+
+\begin{abstract}
+An owner holds an asset whose quality follows a finite Markov chain. In each period the owner either sells, for a price that depends on quality, or pays a holding cost and waits. The sale is forced at a fixed deadline. We prove that if the chain is stochastically monotone and the expected gain from waiting one period falls as quality rises, then the optimal rule sells at or above a quality threshold, and this threshold never rises as the deadline approaches. In a five-state example the optimal rule is worth $71.06$ on average, compared with $60.00$ for selling at once and $69.20$ for a rule that looks one period ahead. We also measure what is lost when the transition matrix must be estimated from data. With ten observed transitions per state, the rule computed from the estimate does slightly worse than the one-period rule applied with the true matrix.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Consider the owner of a used machine, a vehicle, or a piece of real estate in uncertain condition. The price depends on the condition on the day of sale. Condition changes at random, holding the asset costs money, and at some date it must be sold. When should the owner sell?
+
+This is an optimal stopping problem on a Markov chain. The general theory is developed by Chow, Robbins, and Siegmund \cite{CRS}, and Markov decision processes, which contain it, are treated by Puterman \cite{Puterman}. Markovian deterioration has been studied since at least Derman \cite{Derman}, who considered when to replace a system whose state worsens at random. Stochastically monotone chains, which carry the structural result below, were introduced by Daley \cite{Daley}.
+
+The paper has two aims. The first is to state conditions, easy to check from the data of the problem, under which the optimal rule is a simple threshold, and to give a short proof (Section~\ref{sec:structure}). Results of this type are standard in the theory of monotone decision processes. We include a proof because it is brief and because it also describes how the threshold moves over time. The second aim is to measure how much the optimal rule is worth in an example, against more than one baseline and when the transition matrix is not known exactly (Section~\ref{sec:numerics}).
+
+\section{The model}\label{sec:model}
+
+Let $\States=\{0,1,\dots,M-1\}$ be the set of quality states, where $0$ is the worst and $M-1$ the best. Quality $(S_t)_{t\ge 0}$ is a Markov chain on $\States$ with transition matrix $P=(P_{ij})$. Selling in state $s$ pays $R(s)$. Holding for one period costs $c\ge 0$. The sale must take place no later than time $T\ge 1$.
+
+A selling rule is a stopping time $\tau\le T$ of the chain, and the owner seeks to maximize
+\begin{equation}\label{eq:objective}
+  \E\bigl[R(S_\tau)-c\,\tau\bigr].
+\end{equation}
+Let $V_t(s)$ be the largest expected profit from time $t$ onward, given $S_t=s$ and no sale before $t$. Since $\States$ and $T$ are finite, $V$ is computed exactly by backward induction:
+\begin{equation}\label{eq:bellman}
+  V_T(s)=R(s),\qquad
+  V_t(s)=\max\bigl\{R(s),\,-c+(PV_{t+1})(s)\bigr\},\quad 0\le t<T,
+\end{equation}
+where $(Pf)(s)=\sum_{j}P_{sj}f(j)$. It is optimal to sell at time $t<T$ in state $s$ exactly when the first term is at least the second. We break ties in favor of selling.
+
+\section{Structure of the optimal rule}\label{sec:structure}
+
+\begin{definition}
+The \emph{one-period gain} from waiting in state $s$ is
+\begin{equation}\label{eq:gain}
+  g(s)=-c+(PR)(s)-R(s).
+\end{equation}
+The chain is \emph{stochastically monotone} if, for every $k$, the tail probability $\sum_{j\ge k}P_{sj}$ is nondecreasing in $s$.
+\end{definition}
+
+Stochastic monotonicity says that a better state today gives a better distribution tomorrow. We use it through a standard consequence \cite{Daley}.
+
+\begin{lemma}\label{lem:monotone}
+If $P$ is stochastically monotone and $f$ is nonincreasing on $\States$, then $Pf$ is nonincreasing.
+\end{lemma}
+
+\begin{proof}
+Write $f(j)=f(0)+\sum_{k=1}^{j}\bigl(f(k)-f(k-1)\bigr)$ and exchange sums to get
+\[
+  (Pf)(s)=f(0)+\sum_{k=1}^{M-1}\bigl(f(k)-f(k-1)\bigr)\sum_{j\ge k}P_{sj}.
+\]
+Each difference $f(k)-f(k-1)$ is at most zero, and each tail sum is nondecreasing in $s$.
+\end{proof}
+
+Let $D_t(s)=V_t(s)-R(s)\ge 0$ be the value of being allowed to wait. Subtracting $R(s)$ from \eqref{eq:bellman} gives
+\begin{equation}\label{eq:advantage}
+  D_T=0,\qquad D_t(s)=\max\bigl\{0,\;g(s)+(PD_{t+1})(s)\bigr\},
+\end{equation}
+and for $t<T$ it is optimal to sell in state $s$ if and only if $D_t(s)=0$.
+
+\begin{theorem}\label{thm:threshold}
+Suppose $P$ is stochastically monotone and $g$ is nonincreasing. Then there are thresholds
+\[
+  M\ge s^*(0)\ge s^*(1)\ge\dots\ge s^*(T-1)
+\]
+such that, at each time $t<T$, it is optimal to sell if and only if $S_t\ge s^*(t)$.
+\end{theorem}
+
+\begin{proof}
+We first show by backward induction that $D_t$ is nonincreasing in $s$. This is trivial for $D_T=0$. If it holds for $D_{t+1}$, then $PD_{t+1}$ is nonincreasing by Lemma~\ref{lem:monotone}. Hence $g+PD_{t+1}$ is nonincreasing, and so is its maximum with $0$. The set $\{s:D_t(s)=0\}$ is therefore either empty or of the form $\{s\ge s^*(t)\}$. If it is empty, put $s^*(t)=M$.
+
+Next we show that $D_t\ge D_{t+1}$ for $t<T$. For $t=T-1$ this holds because $D_{T-1}\ge 0=D_T$. If $D_{t+1}\ge D_{t+2}$, then $PD_{t+1}\ge PD_{t+2}$ because $P$ has nonnegative entries, and \eqref{eq:advantage} gives $D_t\ge D_{t+1}$. Thus $\{D_t=0\}\subseteq\{D_{t+1}=0\}$, which is the statement $s^*(t)\ge s^*(t+1)$.
+\end{proof}
+
+A natural simple rule is to sell as soon as waiting exactly one more period does not pay, that is, as soon as $g(S_t)\le 0$. We call it the \emph{one-period rule}.
+
+\begin{corollary}\label{cor:myopic}
+At each time $t<T$, the optimal rule holds in every state where $g>0$, so the one-period rule never sells later than the optimal rule. At time $T-1$ the two rules agree. If $g(0)\le 0$, under the assumptions of Theorem~\ref{thm:threshold}, it is optimal to sell immediately in every state.
+\end{corollary}
+
+\begin{proof}
+Since $PD_{t+1}\ge 0$, \eqref{eq:advantage} gives $D_t(s)\ge g(s)$, so $g(s)>0$ implies $D_t(s)>0$. At $t=T-1$ we have $D_{T-1}=\max\{0,g\}$. If $g(0)\le 0$ then $g\le 0$ everywhere, and induction in \eqref{eq:advantage} gives $D_t=0$ for all $t$.
+\end{proof}
+
+\section{A numerical example}\label{sec:numerics}
+
+\subsection{Data}
+Take $M=5$, $R(s)=20(s+1)$ in thousands of dollars, $c=2$, $T=12$, and
+\begin{equation}\label{eq:P}
+P=\begin{pmatrix}
+0.50&0.40&0.10&0&0\\
+0.20&0.45&0.30&0.05&0\\
+0.05&0.25&0.45&0.20&0.05\\
+0&0.10&0.30&0.45&0.15\\
+0&0.05&0.15&0.35&0.45
+\end{pmatrix}.
+\end{equation}
+These numbers are illustrative and are not fitted to market data. Quality tends to fall from the upper states and to recover from the lower ones. The chain is stochastically monotone, and
+\[
+  g=(10,\,2,\,-3,\,-9,\,-18)
+\]
+is decreasing, so Theorem~\ref{thm:threshold} applies.
+
+\subsection{Long-run behavior}
+The stationary distribution is
+\[
+  \pi=(0.1445,\,0.2849,\,0.3051,\,0.1869,\,0.0787),
+\]
+and the mean price under $\pi$ is $55.41$. The eigenvalues of $P$ are $1$, $0.6795$, $0.3595$, $0.1801$, and $0.0808$. The distance from the rows of $P^n$ to $\pi$ therefore decays asymptotically like $0.6795^n$; see Figure~\ref{fig:convergence}, and \cite{LevinPeres} for the general theory. The early steps do not follow this rate exactly, because the smaller eigenvalues still contribute.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.78\textwidth]{convergence.pdf}
+\caption{Largest Euclidean distance between a row of $P^n$ and $\pi$. The dashed line decays at the rate $|\lambda_2|=0.6795$ and is fitted at $n=30$.}
+\label{fig:convergence}
+\end{figure}
+
+\subsection{The optimal rule}
+Backward induction gives
+\[
+  V_0=(53.35,\,57.25,\,64.68,\,80.00,\,100.00).
+\]
+The threshold is $s^*(t)=3$ for $t\le 7$ and $s^*(t)=2$ for $8\le t\le 11$; see Figure~\ref{fig:policy}. State $2$ shows the effect of the deadline. Waiting there loses money over one period, since $g(2)=-3$. Early on it is still worth waiting, because the owner keeps the chance to sell later from a better state. By $t=8$ too few periods remain for this chance to cover the cost.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.78\textwidth]{policy_heatmap.pdf}
+\caption{The optimal rule: sell (S) or hold (H). The sale is forced at $t=12$.}
+\label{fig:policy}
+\end{figure}
+
+\subsection{Comparison with simpler rules}
+Suppose the initial state is uniform on $\States$. Table~\ref{tab:baselines} compares three rules. The optimal rule earns $18.4\%$ more than selling at once, but only $2.7\%$ more than the one-period rule. Most of the benefit comes from not selling in the two worst states, which the one-period rule already avoids. As a check on the recursion, one million simulated sales under the optimal rule had mean profit $71.09$, with a $95\%$ confidence interval of $\pm 0.05$ that contains the exact value.
+
+\begin{table}[ht]
+\centering
+\caption{Expected profit by initial state and for a uniform initial state.}
+\label{tab:baselines}
+\begin{tabular}{lrrrrrr}
+\toprule
+Rule & $s=0$ & $1$ & $2$ & $3$ & $4$ & Mean\\
+\midrule
+Sell at once & 20.00 & 40.00 & 60.00 & 80.00 & 100.00 & 60.00\\
+One-period rule & 51.27 & 54.71 & 60.00 & 80.00 & 100.00 & 69.20\\
+Optimal rule & 53.35 & 57.25 & 64.68 & 80.00 & 100.00 & 71.06\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Sensitivity to the holding cost}
+Table~\ref{tab:cost} varies $c$ with everything else fixed. As waiting becomes more expensive the initial threshold falls. At $c=12$ we have $g(0)=0$, and by Corollary~\ref{cor:myopic} the owner should sell at once. The advantage over the one-period rule is not monotone in $c$: it is $2.7\%$ at $c=2$ and $4.3\%$ at $c=4$. The one-period rule changes only when some $g(s)$ changes sign, so its loss jumps at those values of $c$.
+
+\begin{table}[ht]
+\centering
+\caption{Effect of the holding cost, for a uniform initial state.}
+\label{tab:cost}
+\begin{tabular}{rrrrr}
+\toprule
+ & & \multicolumn{2}{c}{Gain of the optimal rule over} & \\
+\cmidrule(lr){3-4}
+$c$ & Optimal value & selling at once & one-period rule & $s^*(0)$\\
+\midrule
+0 & 79.31 & 32.2\% & 9.5\% & 4\\
+1 & 75.08 & 25.1\% & 6.0\% & 3\\
+2 & 71.06 & 18.4\% & 2.7\% & 3\\
+4 & 65.94 & 9.9\% & 4.3\% & 2\\
+6 & 62.71 & 4.5\% & 0.5\% & 2\\
+8 & 61.60 & 2.7\% & 0.0\% & 1\\
+12 & 60.00 & 0.0\% & 0.0\% & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{An estimated transition matrix}
+In practice $P$ is not known. Suppose the owner has observed $n$ transitions out of each state, estimates $P$ by the observed frequencies, and follows the rule that is optimal for the estimate $\widehat P$. We evaluate that rule exactly under the true $P$. Table~\ref{tab:estimate} summarizes $4000$ simulated data sets for each $n$.
+
+\begin{table}[ht]
+\centering
+\caption{Value under the true $P$ of the rule computed from an estimate based on $n$ transitions per state. The value with $P$ known is $71.06$.}
+\label{tab:estimate}
+\begin{tabular}{rrr}
+\toprule
+$n$ & Mean value & 5th percentile\\
+\midrule
+10 & 69.04 & 63.11\\
+25 & 70.20 & 69.02\\
+50 & 70.58 & 69.17\\
+100 & 70.78 & 69.20\\
+500 & 71.02 & 70.91\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+With $n=25$ the average loss is already below one unit. With $n=10$ the average value, $69.04$, is slightly below the $69.20$ that the one-period rule earns when $P$ is known, and one data set in twenty gives a value of $63.11$ or less. When data are scarce, the gain from exact optimization can be smaller than the loss from estimation error.
+
+\section{Limitations}\label{sec:limits}
+
+The model assumes that quality is observed without error, that the price is a known function of quality, that $P$ does not change over time, and that the owner is risk neutral. The conditions of Theorem~\ref{thm:threshold} are sufficient but not necessary. If they fail, \eqref{eq:bellman} still gives the optimal rule, but it need not be a threshold. The numerical results describe one example with invented parameters, and their size should not be expected to carry over to a real market. The most useful extension would be to estimate $P$ and $R$ from sale and inspection records for a specific class of assets.
+
+\section*{Code availability}
+The code, tests, and figures are in the repository
+\begin{center}\small
+\url{https://github.com/yahm0/Selling-a-Decaying-Asset-A-Markov-Stopping-Rule}
+\end{center}
+The test suite checks every number reported here.
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}
