@@ -242,13 +242,13 @@ md"""
 an 18% gain over selling immediately and a 2.7% gain over a one-period look-ahead rule. High states liquidate at once; low states hold and wait for recovery.
 
 **Division of labor.** The Markov chain predicts the environment ($P$, $\pi$, $|\lambda_2|$) but cannot decide anything;
-The optimal-stopping rule turns those predictions into actions but is blind to tomorrow once offers aren't i.i.d.
+The optimal-stopping rule turns those predictions into actions.
 
 **Binding limitation.** $P$ is assumed known and time-homogeneous; a misspecified or shifting $P$ moves the
 boundary and erodes the edge.
 
-**Out of reach.** If buyers react strategically to our selling rule, no single-agent optimum exists. That is
-a game-theory question, unanswerable with any amount of data or compute.
+**Out of scope.** If buyers react strategically to our selling rule, this single-agent model no longer applies. That is
+a game-theory question, outside the scope of this project.
 """
 
 # ╔═╡ Cell order:

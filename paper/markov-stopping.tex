@@ -29,7 +29,7 @@
 \begin{document}
 
 \begin{abstract}
-An owner holds an asset whose quality follows a finite Markov chain. In each period the owner either sells, for a price that depends on quality, or pays a holding cost and waits. The sale is forced at a fixed deadline. We prove that if the chain is stochastically monotone and the expected gain from waiting one period falls as quality rises, then the optimal rule sells at or above a quality threshold, and this threshold never rises as the deadline approaches. In a five-state example the optimal rule is worth $71.06$ on average, compared with $60.00$ for selling at once and $69.20$ for a rule that looks one period ahead. We also measure what is lost when the transition matrix must be estimated from data. With ten observed transitions per state, the rule computed from the estimate does slightly worse than the one-period rule applied with the true matrix.
+An owner holds an asset whose quality follows a finite Markov chain. In each period the owner either sells, for a price that depends on quality, or pays a holding cost and waits. The sale is forced at a fixed deadline. We prove that if the chain is stochastically monotone and the expected gain from waiting one period falls as quality rises, then the optimal rule sells at or above a quality threshold, and this threshold never rises as the deadline approaches. In a five-state example the optimal rule is worth $71.06$ on average, compared with $60.00$ for selling at once and $69.20$ for a rule that looks one period ahead. We also measure what is lost when the transition matrix must be estimated from data. With ten observed transitions per state, the rule computed from the estimate does slightly worse than the one-period rule applied with the true matrix, but better than the one-period rule computed from the same estimate.
 \end{abstract}
 
 \maketitle
@@ -177,7 +177,7 @@ Optimal rule & 53.35 & 57.25 & 64.68 & 80.00 & 100.00 & 71.06\\
 \end{table}
 
 \subsection{Sensitivity to the holding cost}
-Table~\ref{tab:cost} varies $c$ with everything else fixed. As waiting becomes more expensive the initial threshold falls. At $c=12$ we have $g(0)=0$, and by Corollary~\ref{cor:myopic} the owner should sell at once. The advantage over the one-period rule is not monotone in $c$: it is $2.7\%$ at $c=2$ and $4.3\%$ at $c=4$. The one-period rule changes only when some $g(s)$ changes sign, so its loss jumps at those values of $c$.
+Table~\ref{tab:cost} varies $c$ with everything else fixed. As waiting becomes more expensive the initial threshold never rises. At $c=12$ we have $g(0)=0$, and by Corollary~\ref{cor:myopic} the owner should sell at once. The advantage over the one-period rule is not monotone in $c$: it is $2.7\%$ at $c=2$ and $4.3\%$ at $c=4$. The one-period rule changes only when some $g(s)$ changes sign. At $c=4$, where $g(1)=0$, its loss jumps from $0$ to $2.74$.
 
 \begin{table}[ht]
 \centering
@@ -220,7 +220,7 @@ $n$ & Mean value & 5th percentile\\
 \end{tabular}
 \end{table}
 
-With $n=25$ the average loss is already below one unit. With $n=10$ the average value, $69.04$, is slightly below the $69.20$ that the one-period rule earns when $P$ is known, and one data set in twenty gives a value of $63.11$ or less. When data are scarce, the gain from exact optimization can be smaller than the loss from estimation error.
+With $n=25$ the average loss is already below one unit. With $n=10$ the average value, $69.04$, is slightly below the $69.20$ that the one-period rule earns when $P$ is known, and one data set in twenty gives a value of $63.11$ or less. When data are scarce, the gain from exact optimization can be smaller than the loss from estimation error. This is a cost of not knowing $P$, not a reason to prefer the simpler rule: if the one-period rule must use the same estimates, it averages only $66.77$ at $n=10$ and $69.17$ at $n=500$, below the estimated optimal rule at every $n$ in the table.
 
 \section{Limitations}\label{sec:limits}
 

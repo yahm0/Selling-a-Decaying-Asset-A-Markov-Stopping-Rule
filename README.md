@@ -10,7 +10,7 @@ An asset's quality changes at random from one period to the next. The owner can 
 
 - **The best rule is a threshold.** Sell when quality is at or above a cutoff. The cutoff never rises as the deadline gets closer. The paper gives two conditions, easy to check, under which this is proved.
 - **In the example, it is worth 71.06** (thousand dollars, averaged over starting states). Selling at once earns 60.00. A simpler rule that looks one period ahead earns 69.20, so the optimal rule is 18.4% better than the first and 2.7% better than the second.
-- **Estimation error matters.** If the transition probabilities come from only 10 observations per state, the "optimal" rule averages 69.04, slightly worse than the simple rule applied with the true probabilities.
+- **Estimation error matters.** If the transition probabilities come from only 10 observations per state, the "optimal" rule averages 69.04, slightly worse than the simple rule applied with the true probabilities. Given the same 10 observations, the simple rule averages only 66.77.
 
 ![Optimal policy by time and quality](figures/policy_heatmap.png)
 
